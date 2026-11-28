@@ -1,0 +1,13 @@
+Story Companion for Mac
+
+Move Story Companion.app to Applications or to your story apps folder and open it. On your Mac it reads from Story Shelf’s existing local StoryDayDesk releases. With no connected shelf, it opens The Night Ferry, a fictional offline sample. The Mac app uses macOS 12 or later and the Apple Command Line Tools Python 3. The sample HTML also opens in a browser without installing software.
+
+Choose Latest released day to follow the current day. Follow released entries advances as delivery happens. Set I’ve read through to a specific entry to keep your place. The Mac app watches the local publisher while its window is open and reads the latest releases on launch. Refresh checks immediately. Story production and timed delivery continue to be handled by your existing publisher.
+
+Search Timeline for any word in an entry. Dialogue finder follows pairs recorded in the checked edition and also finds other quoted lines. Unmatched lines are labelled with their source notebook. Older PDF-only editions support text search even when they have no checked dialogue links. Illustrations appear only after every covered entry is released and within your reading cutoff.
+
+Save offline edition creates a single HTML file through the current cutoff. That file contains the included notebook text and small reading copies of the eligible pictures. The entire file can be shared. Its cutoff control is for reading convenience; use Save offline edition again for a file that physically omits later content. Offline exports never update themselves.
+
+To install the optional Finder action, open Build Story Companion.workflow and choose Install, or copy it into ~/Library/Services. Open Story Companion.app once so macOS knows its location. In Finder select released PDFs from one day’s reading folder, then right-click > Quick Actions > Build Story Companion. Choose where to save the HTML file. Only the selected entries, their mutual dialogue links and their fully covered illustrations are included.
+
+Your story stays on the Mac unless you share an export. The downloadable sample contains fictional demo material only. There are no accounts, analytics, scheduled jobs, paid models, or API keys.
