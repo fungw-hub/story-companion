@@ -28,8 +28,8 @@ def plist(path, obj):
 
 plist(contents / "Info.plist", {
     "CFBundleDisplayName":"Story Companion","CFBundleName":"Story Companion","CFBundleExecutable":"StoryCompanion",
-    "CFBundleIdentifier":"org.storycompanion.reader","CFBundlePackageType":"APPL","CFBundleVersion":"1",
-    "CFBundleShortVersionString":"1.0","LSMinimumSystemVersion":"12.0","NSHighResolutionCapable":True,
+    "CFBundleIdentifier":"org.storycompanion.reader","CFBundlePackageType":"APPL","CFBundleVersion":"2",
+    "CFBundleShortVersionString":"1.1","LSMinimumSystemVersion":"12.0","NSHighResolutionCapable":True,
     "CFBundleDocumentTypes":[{"CFBundleTypeName":"PDF document","LSItemContentTypes":["com.adobe.pdf"],
                              "CFBundleTypeRole":"Viewer","LSHandlerRank":"Alternate"}]})
 with tempfile.TemporaryDirectory() as tmp:
@@ -80,8 +80,20 @@ dist.mkdir(parents=True,exist_ok=True)
 (dist/"index.html").write_text(demo)
 with tempfile.TemporaryDirectory() as tmp:
     kit=Path(tmp)/"Story Companion for Mac";kit.mkdir()
-    for name in ("Story Companion.app","Build Story Companion.workflow","Story-Companion-Demo.html"):
-        subprocess.run(["ditto",str(out/name),str(kit/name)],check=True)
+    public_app = kit / "Story Companion.app"
+    for name in ("Info.plist", "MacOS/StoryCompanion", "Helpers/NotebookText",
+                 "Resources/reader.html", "Resources/demo.json", "Resources/companion.py"):
+        destination = public_app / "Contents" / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(contents / name, destination)
+    subprocess.run(["codesign", "--force", "--sign", "-", str(public_app)], check=True)
+    for name in ("Info.plist", "document.wflow"):
+        destination = kit / "Build Story Companion.workflow/Contents" / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(action / name, destination)
+    shutil.copy2(out/"Story-Companion-Demo.html", kit/"Story-Companion-Demo.html")
     shutil.copy2(root/"Read Me.txt",kit/"Read Me.txt")
     target = dist/"Story-Companion-Mac.zip"
-    subprocess.run(["ditto","-c","-k","--keepParent","--norsrc","--noextattr",str(kit),str(target)],check=True)
+    archive = Path(tmp)/target.name
+    subprocess.run(["ditto","-c","-k","--keepParent","--norsrc","--noextattr",str(kit),str(archive)],check=True)
+    shutil.copyfile(archive, target)

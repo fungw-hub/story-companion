@@ -2,7 +2,7 @@
 <title>Story Companion</title><style>
 :root{--ink:#213c34;--muted:#566b60;--leaf:#244f41;--paper:#fcfaf3;--line:#cdcfc1;--rust:#925034}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button,a,select,input{outline-offset:4px}button{border:1px solid var(--line);border-radius:5px;background:#fffdf6;padding:7px 13px}button:hover{background:#e8ecdf}header{border-bottom:1px solid var(--line);background:#f7f4e9}header>div,main,footer{width:min(1080px,92%);margin:auto}header>div{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:12px}.brand{display:flex;align-items:center;gap:11px;font:600 20px Georgia,serif}.book{width:24px;height:24px;border:2px solid var(--leaf);border-radius:2px 6px 4px 2px;transform:rotate(-6deg);border-left-width:6px;box-shadow:inset 0 -4px #e1d5a8}.controls,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#mast{padding:42px 0 27px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:25px}.meta,.stamp{font-size:13px;font-weight:650;color:var(--muted);letter-spacing:.045em}.stamp{color:var(--rust)}h1{font:normal clamp(42px,6.8vw,76px)/1.04 Georgia,serif;letter-spacing:-.055em;margin:9px 0 11px}h2{font:normal 31px/1.15 Georgia,serif;letter-spacing:-.035em;margin:0}#subtitle{margin:0;color:var(--muted)}.progress{border-left:3px solid #9ba87c;padding:6px 0 8px 17px}.progress label{display:block;font-size:13px;font-weight:bold;margin-bottom:4px}.progress select{min-width:150px}select,input[type=search]{border:1px solid #a5afa2;background:#fffefa;padding:7px 10px;border-radius:5px}nav{display:flex;border-block:1px solid var(--line);gap:26px}nav button{border:none;border-radius:0;background:none;padding:14px 1px 11px;border-bottom:3px solid transparent;color:var(--muted);font-weight:600}nav button[aria-pressed=true]{color:var(--leaf);border-color:var(--leaf)}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:30px 0 18px;flex-wrap:wrap}.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.filters label{font-size:13px}.filters input{width:min(245px,80vw)}.event,.exchange,.still{border-top:1px solid var(--line);padding:17px 0}.event summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:90px 1fr 22px;gap:13px;align-items:start}.event summary::-webkit-details-marker{display:none}.event summary::after{content:'+';font-size:23px;line-height:1.2;color:#67927a}.event[open] summary::after{content:'−'}.time{font:14px/1.8 ui-monospace,monospace;color:var(--rust)}.preview{display:block;font:20px/1.4 Georgia,serif;margin:4px 0 0;color:var(--ink)}.body{white-space:pre-wrap;max-width:71ch;font:19px/1.7 Georgia,serif;margin:18px 30px 10px 103px}.exchange{padding:18px 0}.exchange blockquote{margin:7px 0 10px;font:23px/1.43 Georgia,serif}.answer{border-left:3px solid #b0bca0;padding:0 0 0 18px;margin:14px 0 0 16px}.jump{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:2px 0;font-size:14px;color:var(--leaf)}.still img{display:block;width:min(640px,100%);max-height:430px;object-fit:contain;background:#eee9d9}.still{margin:0}.still figcaption{margin-top:7px}.empty{padding:24px 0;color:var(--muted)}#status{margin:8px 0;color:var(--rust)}#count{color:var(--muted);font-size:13px;margin:0 0 10px}footer{border-top:1px solid var(--line);padding:19px 0 30px;margin-top:32px;color:var(--muted);font-size:13px}footer a{color:var(--leaf)}mark{background:#f2deb0;color:inherit}main{min-height:70vh}@media(max-width:680px){#mast{grid-template-columns:1fr;gap:16px;padding:25px 0 21px}.progress{display:flex;gap:12px;align-items:center}.progress label{margin:0}header>div{flex-wrap:wrap;padding:10px 0}.event summary{grid-template-columns:58px 1fr 16px;gap:8px}.body{margin-left:4px}.sectionhead{align-items:start}.filters{width:100%}nav{gap:14px}.brand{font-size:18px}}
 </style></head><body>
-<header><div><span class="brand"><span class="book" aria-hidden="true"></span>Story Companion</span><div class="controls"><select id="days" aria-label="Story day" hidden></select><button id="refresh" hidden>Refresh</button><button id="export">Save offline edition</button></div></div></header>
+<header><div><span class="brand"><span class="book" aria-hidden="true"></span>Story Companion</span><div class="controls"><button id="prevDay" hidden>Previous day</button><select id="days" aria-label="Story day" hidden></select><button id="nextDay" hidden>Next day</button><button id="refresh" hidden>Refresh</button><button id="export">Save offline edition</button></div></div></header>
 <main><div id="mast"><div><span class="stamp" id="stamp"></span><h1 id="title">Story Companion</h1><p id="subtitle"></p></div><div class="progress"><label for="cut">I’ve read through</label><select id="cut"></select></div></div>
 <nav aria-label="Reading tools"><button data-tab="Timeline" aria-pressed="true">Timeline</button><button data-tab="Dialogue" aria-pressed="false">Dialogue finder</button><button data-tab="Illustrations" aria-pressed="false">Illustrations</button></nav>
 <p id="status" role="status"></p><div class="sectionhead"><h2 id="heading">Timeline</h2><div class="filters"><input type="search" id="q" aria-label="Search" placeholder="Search these entries"><label id="personLabel">Character <select id="person"></select></label></div></div><p id="count" aria-live="polite"></p><div id="items"></div></main>
@@ -10,6 +10,7 @@
 <script id="edition" type="application/json">__EDITION_DATA__</script><script>
 "use strict";
 const el=id=>document.getElementById(id), native=window.webkit?.messageHandlers?.companion;
+let changingTo=null, artState="ready";
 let data,tab="Timeline",ceiling=0,selection="latest",dayList=[],readerKey="",follow=false,pendingTarget=null;
 const node=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;};
 const norm=s=>s.replace(/\s+/gu," ").trim(), folded=s=>norm(s).toLocaleLowerCase();
@@ -20,8 +21,21 @@ function tell(action,fields={}){if(native)native.postMessage({action,...fields})
 function visible(){return data.entries.filter(e=>e.slot<=ceiling);}
 function sliced(){const entries=visible(), ids=new Set(entries.map(e=>e.slot));return {...data,entries,cues:(data.cues||[]).filter(c=>ids.has(c.from)),pairs:data.pairs.filter(p=>ids.has(p.from)&&ids.has(p.to)),images:data.images.filter(i=>i.slots.length&&i.slots.every(s=>ids.has(s)))};}
 function dateLabel(d){return new Intl.DateTimeFormat("en-CA",{weekday:"long",month:"long",day:"numeric",year:"numeric",timeZone:"UTC"}).format(new Date(d+"T12:00:00Z"));}
+function updateDayButtons(){
+ const value=el("days").value, i=value==="latest"?0:dayList.indexOf(value);
+ el("prevDay").disabled=i<0||i+1>=dayList.length;el("nextDay").disabled=i<=0;
+}
+function selectDay(value){
+ changingTo=value;el("days").value=value;updateDayButtons();el("status").textContent="Opening "+(dayList.includes(value)?dateLabel(value):el("days").selectedOptions[0].text)+"…";
+ el("items").replaceChildren();el("count").textContent="";el("stamp").textContent="";el("title").textContent="Opening notebooks…";el("subtitle").textContent="";
+ el("cut").disabled=el("export").disabled=true;tell("select",{day:value});
+}
+function showDayError(msg){el("status").textContent=msg+" Choose Refresh to retry.";if(changingTo!==null)el("title").textContent="Couldn’t open this day";}
+function receiveArt(day,images){if(!data||changingTo!==null||day!==data.day)return;data.images=images;artState="ready";if(tab==="Illustrations")render();}
 function receive(packet){
- const old=data;data=packet.edition;dayList=packet.days||[];selection=packet.selection||"demo";const slots=data.entries.map(e=>e.slot);
+ if(native&&changingTo!==null&&packet.selection!==changingTo)return;
+ changingTo=null;el("cut").disabled=el("export").disabled=false;
+ const old=data;data=packet.edition;artState=native&&!data.demo?"pending":"ready";dayList=packet.days||[];selection=packet.selection||"demo";const slots=data.entries.map(e=>e.slot);
  const key="companion/cut/"+data.day+"/"+data.title;
  const pref=key===readerKey?(follow?"follow":ceiling):(saved(key)??(data.demo?18:(native?"follow":slots[0])));
  follow=pref==="follow";const last=follow?slots[slots.length-1]:Number(pref);
@@ -32,7 +46,7 @@ function receive(packet){
  el("subtitle").textContent=data.demo?"Field notebooks from Lantern Quay":(native?"Released notebooks from Story Shelf":"Offline notebook edition");
  el("foot").textContent=native?"Mac edition · Updates from Story Shelf while open.":"Offline edition · Includes only the entries in this file.";
  el("download").hidden=!(data.demo&&!native&&["http:","https:"].includes(location.protocol));
- if(native){el("days").hidden=false;el("refresh").hidden=false;options(el("days"),[["latest","Latest released day"],...dayList.map(d=>[d,d]),["demo","Fictional demo"]]);el("days").value=selection;}
+ if(native){el("days").hidden=false;el("refresh").hidden=false;options(el("days"),[["latest","Latest released day"],...dayList.map(d=>[d,dateLabel(d)]),["demo","Fictional demo"]]);el("days").value=selection;el("prevDay").hidden=el("nextDay").hidden=false;updateDayButtons();}
  el("status").textContent="";render();
 }
 function linePosition(text,anchor){let at=-1;for(let i=0;i<anchor.occurrence;i++){at=text.indexOf(anchor.text,at+1);if(at<0)return -1;}return at;}
@@ -52,23 +66,26 @@ function dialogue(d){
  for(const m of text.matchAll(/“([^”]+)”|"([^"]+)"/gu)){const t=m[1]||m[2];let at=m.index+1;let occ=counts.get(t);if(!occ||text.indexOf(t,occ[0]+1)!==at){let i=-1,n=0;do{i=text.indexOf(t,i+1);n++;}while(i>=0&&i<at);occ=[at,n];}else occ=[at,occ[1]+1];counts.set(t,occ);
  if(!spans.some(([s,b])=>s>=0&&s<at+t.length&&b>at))list.push({from:e.slot,speaker:e.writer+"’s notebook",writer:e.writer,cue:{text:t,occurrence:occ[1]}});}}
  return list.sort((a,b)=>a.from-b.from);}
-function render(){if(!data)return;const d=sliced(),root=el("items");root.replaceChildren();for(const b of document.querySelectorAll("[data-tab]"))b.setAttribute("aria-pressed",String(b.dataset.tab===tab));
+function render(){if(!data||changingTo!==null)return;const d=sliced(),root=el("items");root.replaceChildren();for(const b of document.querySelectorAll("[data-tab]"))b.setAttribute("aria-pressed",String(b.dataset.tab===tab));
  const names=[...new Set(d.entries.map(e=>e.writer).concat(d.pairs.flatMap(p=>[p.speaker,p.responder]),d.cues.map(c=>c.speaker)))].sort();const previous=el("person").value;options(el("person"),[["","Everyone"],...names.map(x=>[x,x])]);el("person").value=names.includes(previous)?previous:"";
  const person=el("person").value,q=folded(el("q").value);el("heading").textContent=tab==="Dialogue"?"Dialogue finder":tab;
  el("q").hidden=el("personLabel").hidden=tab==="Illustrations";el("q").placeholder=tab==="Dialogue"?"Find a word or line":"Search these entries";
  let views=[],unit="";
  if(tab==="Timeline"){views=d.entries.filter(e=>(!person||chars(e,d.pairs,d.cues).has(person))&&folded(e.writer+" "+e.time+" entry "+e.slot+" "+e.text).includes(q)).map(entryCard);unit="entries";}
  if(tab==="Dialogue"){views=dialogue(d).filter(p=>(!person||[p.speaker,p.responder,p.writer].includes(person))&&folded([p.speaker,p.cue.text,p.responder,p.answer?.text].filter(Boolean).join(" ")).includes(q)).map(exchange);unit="dialogue results";}
+ if(tab==="Illustrations"&&artState!=="ready"){if(artState==="pending"){artState="loading";tell("illustrations",{day:data.day});}el("count").textContent="Loading released illustrations…";return;}
  if(tab==="Illustrations"){views=d.images.map(i=>{const f=node("figure",undefined,"still"),im=node("img");im.src=i.image;im.alt=i.label;im.loading="lazy";f.append(im,node("figcaption",i.label+" · "+i.slots.map(s=>"Entry "+s).join(" + ")));return f;});unit="illustrations";}
  el("count").textContent=views.length+" "+unit+" through entry "+ceiling;root.append(...views);
  if(!views.length)root.append(node("p",tab==="Illustrations"?"No illustrations are available through this entry.":"No matches in the entries you’ve read.","empty"));}
 el("cut").onchange=()=>{follow=el("cut").value==="follow";ceiling=follow?data.entries[data.entries.length-1].slot:Number(el("cut").value);save(readerKey,follow?"follow":ceiling);render();};el("q").oninput=render;el("person").onchange=render;
 for(const b of document.querySelectorAll("[data-tab]"))b.onclick=()=>{tab=b.dataset.tab;el("q").value="";el("person").value="";render();};
-el("days").onchange=()=>tell("select",{day:el("days").value});el("refresh").onclick=()=>tell("refresh");
+el("days").onchange=()=>selectDay(el("days").value);
+for(const [id,step] of [["prevDay",1],["nextDay",-1]])el(id).onclick=()=>{const i=el("days").value==="latest"?0:dayList.indexOf(el("days").value);if(dayList[i+step])selectDay(dayList[i+step]);};
+el("refresh").onclick=()=>tell("refresh");
 el("export").onclick=()=>{if(native){tell("export",{day:data.demo?"demo":data.day,cut:ceiling});return;}
  const clone=document.documentElement.cloneNode(true);clone.querySelector("#edition").textContent=JSON.stringify(sliced()).replace(/</g,"\\u003c");
  for(const id of ["items","days","person","cut","status","count","title","stamp","subtitle","foot"])clone.querySelector("#"+id).replaceChildren();
  clone.querySelector("#download").hidden=true;clone.querySelector("#q").removeAttribute("value");
  const u=URL.createObjectURL(new Blob(["<!doctype html>"+clone.outerHTML],{type:"text/html;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download="Story-Companion-through-"+ceiling+".html";a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);};
-const seed=el("edition").textContent;if(native){tell("ready");}else{try{receive({edition:JSON.parse(seed)});}catch{el("status").textContent="This file does not contain a readable edition.";}}
+const seed=el("edition").textContent;if(native){el("status").textContent="Opening your released notebooks…";el("refresh").hidden=false;tell("ready");}else{try{receive({edition:JSON.parse(seed)});}catch{el("status").textContent="This file does not contain a readable edition.";}}
 </script></body></html>

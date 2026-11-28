@@ -155,7 +155,7 @@ def pdf_texts(paths):
     return json.loads(output)
 
 
-def read_day(root, day, now, selected=None):
+def read_day(root, day, now, selected=None, include_images=True):
     date.fromisoformat(day)
     with ledger(root) as db:
         enrolled = list(db.execute("select * from releases where day=? and sent=1 and due<=? order by slot", (day, now)))
@@ -176,10 +176,10 @@ def read_day(root, day, now, selected=None):
     for row in enrolled:
         pdf = Path(row["target"])
         source = Path(row["source"]).resolve()
-        if checked_file(pdf, row["digest"]) is None:
-            if folder.resolve() not in source.parents or checked_file(source, row["digest"]) is None:
-                raise ValueError(f"Could not verify the released PDF for entry {row['slot']}.")
+        if folder.resolve() in source.parents and checked_file(source, row["digest"]) is not None:
             pdf = source
+        elif checked_file(pdf, row["digest"]) is None:
+            raise ValueError(f"Could not verify the released PDF for entry {row['slot']}.")
         pdfs.append(pdf)
     for row, body in zip(enrolled, pdf_texts(pdfs)):
         e = by_id.get(row["id"], {})
@@ -197,7 +197,8 @@ def read_day(root, day, now, selected=None):
     checked = json.loads(audit_data) if audit_data else {}
     pairs = links(checked, rows, texts)
     return {"title": "The day’s notebooks", "day": day, "entries": entries, "pairs": pairs,
-            "cues": visible_cues(checked, rows, texts), "images": illustrations(root, day, set(rows.values()))}
+            "cues": visible_cues(checked, rows, texts),
+            "images": illustrations(root, day, set(rows.values())) if include_images else []}
 
 
 def subset(data, slots):
@@ -246,7 +247,7 @@ def write_export(path, data):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["live", "export", "watch"])
+    p.add_argument("mode", choices=["live", "export", "watch", "art"])
     p.add_argument("--day", default="latest")
     p.add_argument("--through", type=int)
     p.add_argument("--output", type=Path)
@@ -255,6 +256,14 @@ def main():
     root, now = spool(), time.time()
     available = dates(root, now)
     day = available[0] if args.day == "latest" and available else args.day
+    if args.mode == "art":
+        if day not in available:
+            raise ValueError("This day has no released entries.")
+        with ledger(root) as db:
+            slots = {r[0] for r in db.execute(
+                "select slot from releases where day=? and sent=1 and due<=?", (day, now))}
+        print(json.dumps(illustrations(root, day, slots)))
+        return
     if args.mode == "watch":
         paths = []
         signature = [args.day, available]
@@ -277,7 +286,7 @@ def main():
     else:
         if day not in available:
             raise ValueError("This day has no released entries.")
-        data = read_day(root, day, now)
+        data = read_day(root, day, now, include_images=args.mode != "live")
     if args.mode == "export":
         if args.output is None:
             raise ValueError("Choose an output HTML file.")

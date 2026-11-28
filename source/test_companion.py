@@ -51,6 +51,13 @@ class CompanionTests(unittest.TestCase):
             for secret in ("private audit","a private surprise","sleeping ducks","future storm",str(self.root)):
                 self.assertNotIn(secret,serialized)
 
+    def test_archive_text_is_available_without_processing_images(self):
+        with patch("companion.illustrations", side_effect=RuntimeError("Image reader unavailable")) as image_reader:
+            day = read_day(self.root, self.day, 103, include_images=False)
+            self.assertEqual(len(day["entries"]), 2)
+            self.assertEqual(len(day["pairs"]), 1)
+            image_reader.assert_not_called()
+
     def test_selected_export_checks_files_and_keeps_only_selected_content(self):
         data=selected_edition(self.root,[self.paths[2]],103)
         self.assertEqual([e["slot"] for e in data["entries"]],[2])

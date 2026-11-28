@@ -10,27 +10,43 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
     var day = "latest"
     var ready = false
     var generation = 0
+    var refreshing = false
+    var needsRefresh = false
+    var forceNextRefresh = false
+    var artGeneration = 0
+    let artWorker = DispatchQueue(label: "org.storycompanion.illustrations", qos: .userInitiated)
     var watchers: [String: DispatchSourceFileSystemObject] = [:]
     var pending: DispatchWorkItem?
     var lastVersion = ""
     var openedFiles: [String] = []
     let worker = DispatchQueue(label: "org.storycompanion.reader", qos: .userInitiated)
 
+    private func scratchHandle() throws -> FileHandle {
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).path
+        let fd = open(path, O_RDWR | O_CREAT | O_EXCL | O_CLOEXEC, 0o600)
+        guard fd >= 0 else {throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)}
+        let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        guard unlink(path) == 0 else {throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)}
+        return handle
+    }
     func python(_ args: [String]) throws -> Data {
-        let proc = Process(), output = Pipe()
+        let proc = Process(), output = try scratchHandle(), errors = try scratchHandle()
         proc.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
         proc.arguments = [resources.appendingPathComponent("companion.py").path] + args
+        proc.standardInput = FileHandle.nullDevice
         proc.standardOutput = output
-        // The helper returns short errors; a single pipe also avoids a second blocked pipe.
-        proc.standardError = output
+        proc.standardError = errors
         try proc.run()
-        let data = output.fileHandleForReading.readDataToEndOfFile()
         proc.waitUntilExit()
         if proc.terminationStatus != 0 {
+            try errors.seek(toOffset: 0)
+            let diagnostic = try errors.read(upToCount: 8192) ?? Data()
+            let detail = String(decoding: diagnostic, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
             throw NSError(domain: "Story Companion", code: Int(proc.terminationStatus),
-                          userInfo: [NSLocalizedDescriptionKey: String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)])
+                          userInfo: [NSLocalizedDescriptionKey: detail.isEmpty ? "Could not read the released edition." : detail])
         }
-        return data
+        try output.seek(toOffset: 0)
+        return try output.readToEnd() ?? Data()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -67,27 +83,72 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
     }
     func refresh(_ force: Bool) {
         guard ready else {return}
-        generation += 1
+        if refreshing {
+            needsRefresh = true
+            forceNextRefresh = forceNextRefresh || force
+            return
+        }
+        refreshing = true
         let token = generation, chosen = day, previous = lastVersion
         worker.async {
             do {
-                let probe = try JSONSerialization.jsonObject(with: self.python(["watch","--day",chosen])) as! [String:Any]
-                let version = probe["version"] as! String
-                var payload: [String:Any]?
-                if force || version != previous {
-                    payload = try JSONSerialization.jsonObject(with: self.python(["live","--day",chosen])) as? [String:Any]
+                guard let probe = try JSONSerialization.jsonObject(with: self.python(["watch","--day",chosen])) as? [String:Any],
+                      let version = probe["version"] as? String else {
+                    throw NSError(domain: "Story Companion", code: 1, userInfo: [NSLocalizedDescriptionKey: "Could not read the release index."])
                 }
+                let packet = force || version != previous
+                    ? String(decoding: try self.python(["live","--day",chosen]), as: UTF8.self) : nil
                 DispatchQueue.main.async {
-                    guard token == self.generation else {return}
+                    guard token == self.generation else { self.finishRefresh(); return }
                     self.watch(probe["paths"] as? [String] ?? [])
-                    if let data = payload {
-                        self.web.callAsyncJavaScript("receive(packet)",arguments:["packet":data],in:nil,in:.page) { result in
-                            if case .failure(let e) = result {self.message(e.localizedDescription)}
+                    guard let packet = packet else { self.finishRefresh(); return }
+                    self.artGeneration += 1
+                    self.web.callAsyncJavaScript("receive(JSON.parse(packet))", arguments:["packet":packet], in:nil, in:.page) { result in
+                        if token == self.generation {
+                            switch result {
+                            case .success: self.lastVersion = version
+                            case .failure(let error): self.loadFailed(error)
+                            }
                         }
-                        self.lastVersion = version
+                        self.finishRefresh()
                     }
                 }
-            } catch {DispatchQueue.main.async {if token == self.generation {self.message(error.localizedDescription)}}}
+            } catch {
+                DispatchQueue.main.async {
+                    if token == self.generation {self.loadFailed(error)}
+                    self.finishRefresh()
+                }
+            }
+        }
+    }
+    func loadFailed(_ error: Error) {
+        web.callAsyncJavaScript("showDayError(msg)", arguments:["msg":error.localizedDescription],in:nil,in:.page) { _ in }
+    }
+    func finishRefresh() {
+        refreshing = false
+        if needsRefresh {
+            let force = forceNextRefresh
+            needsRefresh = false
+            forceNextRefresh = false
+            refresh(force)
+        }
+    }
+    func loadArt(_ edition: String) {
+        artGeneration += 1
+        let token = artGeneration
+        artWorker.async {
+            guard DispatchQueue.main.sync(execute: { token == self.artGeneration }) else {return}
+            do {
+                let json = String(decoding: try self.python(["art","--day",edition]), as: UTF8.self)
+                DispatchQueue.main.async {
+                    guard token == self.artGeneration else {return}
+                    self.web.callAsyncJavaScript("receiveArt(date, JSON.parse(json))",arguments:["date":edition,"json":json],in:nil,in:.page) { _ in }
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    if token == self.artGeneration {self.message(error.localizedDescription + " Use Refresh to retry.")}
+                }
+            }
         }
     }
     func watch(_ paths: [String]) {
@@ -133,7 +194,10 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
         case "ready": ready=true; refresh(true)
             if !openedFiles.isEmpty {let files=openedFiles;openedFiles=[];DispatchQueue.main.async {self.export(day:nil,cut:nil,files:files)}}
         case "refresh": refresh(true)
-        case "select": if let value=d["day"] as? String {day=value;refresh(true)}
+        case "select": if let value=d["day"] as? String {
+            day = value; generation += 1; artGeneration += 1; refresh(true)
+        }
+        case "illustrations": if let value=d["day"] as? String {loadArt(value)}
         case "export": if let d=d["day"] as? String,let cut=(msg.body as? [String:Any])?["cut"] as? Int {export(day:d,cut:cut,files:[])}
         default: break
         }
